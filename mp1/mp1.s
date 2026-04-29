@@ -37,7 +37,16 @@
 .global remove_toast
 .type remove_toast, @function
 
-# void draw_sprite(const char *sprite_rgb24, uint32_t *fbuf_rgbx32, int16_t x, int16_t y);
+# void draw_sprite(const char *sprite_rgb24, uint32_t *fbuf_rgbx32, int16_t x, int16_t y)
+# Inputs: const char *sprite_rgb24 - Pointer to the 24-bit RGB sprite image array
+#         uint32_t *fbuf_rgbx32 - Pointer to the 32-bit RGBX frame buffer array
+#         int16_t x - x-coordinate of the sprite's top-left corner
+#         int16_t y - y-coordinate of the sprite's top-left corner
+# Outputs: None
+# Description: Draws the given sprite sprite_rgb24 buffer onto the frame buffer fbuf_rgbx32[cite: 90]. 
+#              Skips pixels that will not be within the screen bounds [cite: 98] and skips pixels 
+#              that are magenta (transparent)[cite: 99].
+# Side Effects: Modifies the frame buffer memory space.
 draw_sprite:
     addi sp, sp, -16 # sp = sp + -16
     sd ra, 8(sp)
@@ -98,7 +107,13 @@ draw_sprite_return:
     addi sp, sp, 16
     ret
 
-# void draw_toaster(struct toaster *t, uint32_t *fbuf_rgbx32);
+# void draw_toaster(struct toaster *t, uint32_t *fbuf_rgbx32)
+# Inputs: struct toaster *t - Pointer to the toaster structure
+#         uint32_t *fbuf_rgbx32 - Pointer to the 32-bit RGBX frame buffer array
+# Outputs: None
+# Description: Draws the given toaster into the frame buffer fbuf_rgbx32[cite: 103]. 
+#              Calls draw_sprite with the appropriate image of the toaster sprite based on phase[cite: 105].
+# Side Effects: Modifies the frame buffer memory space.
 draw_toaster:
     addi sp, sp, -16 # sp = sp + -16
     sd ra, 8(sp)
@@ -130,7 +145,13 @@ draw_toaster_return:
     addi sp, sp, 16
     ret
 
-# void draw_toast(struct toast *t, uint32_t *fbuf_rgbx32);
+# void draw_toast(struct toast *t, uint32_t *fbuf_rgbx32)
+# Inputs: struct toast *t - Pointer to the toast structure
+#         uint32_t *fbuf_rgbx32 - Pointer to the 32-bit RGBX frame buffer array
+# Outputs: None
+# Description: Draws the given toast into the frame buffer fbuf_rgbx32[cite: 107]. 
+#              Calls draw_sprite to draw[cite: 109].
+# Side Effects: Modifies the frame buffer memory space.
 draw_toast:
     addi sp, sp, -16 # sp = sp + -16
     sd ra, 8(sp)
@@ -157,7 +178,12 @@ draw_toast_return:
     addi sp, sp, 16
     ret
 
-# void move_toaster(struct toaster *t);
+# void move_toaster(struct toaster *t)
+# Inputs: struct toaster *t - Pointer to the toaster structure
+# Outputs: None
+# Description: Moves the toaster 1 pixel down and 1 pixel to the left[cite: 111]. 
+#              Transitions to the next phase, wrapping from 3 back to 0[cite: 112].
+# Side Effects: Updates the x, y, and phase fields of the toaster struct.
 move_toaster:
     addi sp, sp, -16 # sp = sp + -16
     sd ra, 8(sp)
@@ -191,7 +217,11 @@ move_toaster_return:
     addi sp, sp, 16
     ret
 
-# void move_toast(struct toast *t);
+# void move_toast(struct toast *t)
+# Inputs: struct toast *t - Pointer to the toast structure
+# Outputs: None
+# Description: Moves the toast 1 pixel down and 1 pixel to the left[cite: 114].
+# Side Effects: Updates the x and y fields of the toast struct.
 move_toast:
     addi sp, sp, -16 # sp = sp + -16
     sd ra, 8(sp)
@@ -219,7 +249,15 @@ move_toast_return:
     addi sp, sp, 16
     ret
 
-# void add_toaster(int16_t x, int16_t y, uint8_t phase);
+# void add_toaster(int16_t x, int16_t y, uint8_t phase)
+# Inputs: int16_t x - The x-coordinate for the new toaster
+#         int16_t y - The y-coordinate for the new toaster
+#         uint8_t phase - The initial animation frame for the toaster
+# Outputs: None
+# Description: Adds a new toaster struct into the toaster array with the given x, y 
+#              coordinates, and phase, and increments toaster_cnt by 1[cite: 116]. 
+#              Ignores the request if there is no room in the array[cite: 116].
+# Side Effects: Modifies the toasters array and increments the global toaster_cnt.
 add_toaster:
     addi sp, sp, -16 # sp = sp + -16
     sd ra, 8(sp)
@@ -255,7 +293,13 @@ add_toaster_return:
     addi sp, sp, 16
     ret
 
-# void add_toast(int16_t x, int16_t y);
+# void add_toast(int16_t x, int16_t y)
+# Inputs: int16_t x - The x-coordinate for the new toast
+#         int16_t y - The y-coordinate for the new toast
+# Outputs: None
+# Description: Dynamically allocates a new toast struct and initializes it with the given 
+#              x and y, and adds it to the toast_list linked list[cite: 119].
+# Side Effects: Allocates heap memory and modifies the global toast_list pointer.
 add_toast:
     addi sp, sp, -32 # sp = sp + -32
     sd ra, 24(sp)
@@ -290,7 +334,14 @@ add_toast_return:
     addi sp, sp, 32
     ret
 
-# void remove_toaster(int16_t x, int16_t y);
+# void remove_toaster(int16_t x, int16_t y)
+# Inputs: int16_t x - The x-coordinate of the toaster to remove
+#         int16_t y - The y-coordinate of the toaster to remove
+# Outputs: None
+# Description: Removes the toaster with the specified x and y coordinates from the toasters 
+#              array and decrements toaster_cnt by 1[cite: 123]. Ensures all toasters 
+#              remaining in the array are contiguous[cite: 123].
+# Side Effects: Modifies the toasters array and the global toaster_cnt.
 remove_toaster:
     addi sp, sp, -16 # sp = sp + -16
     sd ra, 8(sp)
@@ -349,7 +400,13 @@ remove_toaster_return:
     addi sp, sp, 16
     ret
 
-# void remove_toast(int16_t x, int16_t y);
+# void remove_toast(int16_t x, int16_t y)
+# Inputs: int16_t x - The x-coordinate of the toast to remove
+#         int16_t y - The y-coordinate of the toast to remove
+# Outputs: None
+# Description: Removes the toast with the specified x and y coordinates from the toast_list[cite: 129]. 
+#              Calls free to free the memory allocated for the toast[cite: 133].
+# Side Effects: Modifies pointers in the toast_list and frees heap memory.
 remove_toast:
     addi sp, sp, -16 # sp = sp + -16
     sd ra, 8(sp)
