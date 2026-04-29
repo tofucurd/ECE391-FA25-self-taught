@@ -44,31 +44,36 @@ draw_sprite:
     sd fp, 0(sp)
     addi fp, sp, 16
 
-    beq a0, zero, draw_sprite_return # if a0 == zero then draw_sprite_return
-    beq a1, zero, draw_sprite_return # if a1 == zero then draw_sprite_return
+    beq a0, zero, draw_sprite_return # if a0 <= zero then draw_sprite_return
+    beq a1, zero, draw_sprite_return # if a1 <= zero then draw_sprite_return
 
-
-    li t0, 63 # t0 = 63
+    li t0, 0 # t0 = 0
 start_outer_loop:
-    blt t0, zero, end_outer_loop # if t0 == t2 then end_outer_loop
+    li t2, 64
+    bge t0, t2, end_outer_loop # if t0 == t2 then end_outer_loop
 
-    li t1, 63 # t1 = 63
+    li t1, 0 # t1 = 0
 start_inner_loop:
-    blt t1, zero, end_inner_loop # if t1 == t2 then end_inner_loop
+    li t2, 64
+    bge t1, t2, end_inner_loop # if t1 == t2 then end_inner_loop
 
+    li t6, 480
     add t3, t0, a3 # t3 = t0(outer/row iter) + y
     blt t3, zero, continue_inner_loop # if t3 < zero then continue_inner_loop
+    bge t3, t6, continue_inner_loop # if t3 >= t6 then continue_inner_loop
+    li t6, 640
     add t4, t1, a2 # t4 = t1(inner/col iter) + x
     blt t4, zero, continue_inner_loop # if t4 < zero then continue_inner_loop
-    slli t6, t3, 6
-    add t6, t6, t4 # t6 = t3 * 64 + t4
+    bge t4, t6, continue_inner_loop # if t4 >= t6 then continue_inner_loop
+    mul t6, t3, t6
+    add t6, t6, t4 # t6 = t3 * 640 + t4
     slli t6, t6, 2
-    add t6, t6, a1 # t6 = fbuf_rgbx32 + 4 * ((y + t0) * 64 + (x + t1))
-    lb t3, 0(a0) # t3 = red
-    lb t4, 1(a0) # t4 = green
-    lb t5, 2(a0) # t5 = blue
+    add t6, t6, a1 # t6 = fbuf_rgbx32 + 4 * ((y + t0) * 640 + (x + t1))
+    lbu t3, 0(a0) # t3 = red
+    lbu t4, 1(a0) # t4 = green
+    lbu t5, 2(a0) # t5 = blue
 
-    li t2, 0xFF # t2 = 0xFF
+    li t2, 255 # t2 = 0xFF
     bne t3, t2, not_transparent # if t3 != 0xFF then not_transparent
     bne t4, zero, not_transparent # if t4 != 0x00 then not_transparent
     beq t5, t2, continue_inner_loop # if t5 == 0xFF then continue_inner_loop
@@ -79,12 +84,12 @@ not_transparent:
     sb t5, 1(t6) # t6[15:8](+1byte) = blue
     
 continue_inner_loop:
-    addi t1, t1, -1 # t1 = t1 + -1
+    addi t1, t1, 1 # t1 = t1 + 1
     addi a0, a0, 3 # a0 = a0 + 3
     j start_inner_loop
 end_inner_loop:
 
-    addi t0, t0, -1 # t0 = t0 + -1
+    addi t0, t0, 1 # t0 = t0 + 1
     j start_outer_loop
 end_outer_loop:
 draw_sprite_return:
@@ -111,7 +116,7 @@ draw_toaster:
 # };
 
     la t0, toaster_start
-    lb t1, 0(a0)
+    lbu t1, 0(a0)
     lh a2, 2(a0) # x = t->x
     lh a3, 4(a0) # y = t->y
     li t2, 12288
@@ -136,13 +141,13 @@ draw_toast:
     beq a1, zero, draw_toast_return
 
 # struct toast {
-#     int16_t x;          ptr[0:1] (ptr[2:7] padding)
-#     int16_t y;          ptr[8:9] (ptr[10:15] padding)
-#     struct toast *next; ptr[16:23]
+#     int16_t x;          ptr[0:1]
+#     int16_t y;          ptr[2:3] (ptr[4:7] padding)
+#     struct toast *next; ptr[8:16]
 # };
 
     lh a2, 0(a0)
-    lh a3, 8(a0)
+    lh a3, 2(a0)
     la a0, toast_start
     call draw_sprite
 
@@ -168,10 +173,10 @@ move_toaster:
 #     char reserved[10]; ptr[6:15]
 # };
 
-    lb t0, 0(a0)
+    lbu t0, 0(a0)
     addi t0, t0, 1
     li t1, 4
-    rem t2, t0, t1
+    remu t2, t0, t1
     sb t2, 0(a0) # phrase' = (phrase + 1) % 4
     lh t0, 2(a0)
     addi t0, t0, -1
@@ -196,17 +201,17 @@ move_toast:
     beq a0, zero, move_toast_return
 
 # struct toast {
-#     int16_t x;          ptr[0:1] (ptr[2:7] padding)
-#     int16_t y;          ptr[8:9] (ptr[10:15] padding)
-#     struct toast *next; ptr[16:23]
+#     int16_t x;          ptr[0:1]
+#     int16_t y;          ptr[2:3] (ptr[4:7] padding)
+#     struct toast *next; ptr[8:15]
 # };
 
     lh t0, 0(a0)
     addi t0, t0, -1
     sh t0, 0(a0) # x' = x - 1
-    lh t0, 8(a0)
+    lh t0, 2(a0)
     addi t0, t0, 1
-    sh t0, 8(a0) # y' = y - 1
+    sh t0, 2(a0) # y' = y + 1
 
 move_toast_return:
     ld fp, 0(sp)
@@ -231,8 +236,9 @@ add_toaster:
 # struct toaster toasters[TOASTERS_MAX];
 
     la t0, toaster_cnt
-    lh t1, 0(t0)
+    lhu t1, 0(t0)
     li t2, 50
+    blt t1, zero, add_toaster_return
     bge t1, t2, add_toaster_return # if toaster_cnt >= 50 then add_toaster_return
     slli t3, t1, 4 # t3 = toaster_cnt * 16
     addi t1, t1, 1
@@ -257,24 +263,24 @@ add_toast:
     addi fp, sp, 32
 
 # struct toast {
-#     int16_t x;          ptr[0:1] (ptr[2:7] padding)
-#     int16_t y;          ptr[8:9] (ptr[10:15] padding)
-#     struct toast *next; ptr[16:23]
+#     int16_t x;          ptr[0:1]
+#     int16_t y;          ptr[2:3] (ptr[4:7] padding)
+#     struct toast *next; ptr[8:15]
 # };
 # struct toast *toast_list;
 
     sh a0, -18(fp)
     sh a1, -20(fp) # store arguments
-    li a0, 24
-    call malloc # malloc(24 bytes)
+    li a0, 16
+    call malloc # malloc(16 bytes)
     beq a0, zero, add_toast_return # if a0 == zero then add_toast_return
     lh t0, -18(fp)
     sh t0, 0(a0) # x
     lh t0, -20(fp)
-    sh t0, 8(a0) # y
+    sh t0, 2(a0) # y
     la t0, toast_list
     ld t0, 0(t0)
-    sd t0, 16(a0) # new->next = toast_list
+    sd t0, 8(a0) # new->next = toast_list
     la t0, toast_list
     sd a0, 0(t0) # toast_list = new
 
@@ -301,7 +307,7 @@ remove_toaster:
 # struct toaster toasters[TOASTERS_MAX];
 
     la t0, toaster_cnt
-    lh t1, 0(t0)
+    lhu t1, 0(t0)
     la t2, toasters
 
     li t0, 0
@@ -327,10 +333,12 @@ remove_toaster_end_loop:
     slli t4, t1, 4
     la t3, toasters
     add t3, t3, t4 # t3 = toasters + new_toaster_cnt * 16(end of array)
-    ld t4, 0(t3)
-    sd t4, 0(t2)
-    ld t4, 8(t3)
-    sd t4, 8(t2) # swap(t2, t3)
+    lbu t4, 0(t3)
+    sb t4, 0(t2)
+    lh t4, 2(t3)
+    sh t4, 2(t2)
+    lh t4, 4(t3)
+    sh t4, 4(t2)
 
     la t0, toaster_cnt
     sh t1, 0(t0) # toaster_cnt = new_toaster_cnt
@@ -349,9 +357,9 @@ remove_toast:
     addi fp, sp, 16
 
 # struct toast {
-#     int16_t x;          ptr[0:1] (ptr[2:7] padding)
-#     int16_t y;          ptr[8:9] (ptr[10:15] padding)
-#     struct toast *next; ptr[16:23]
+#     int16_t x;          ptr[0:1]
+#     int16_t y;          ptr[2:3] (ptr[4:7] padding)
+#     struct toast *next; ptr[8:15]
 # };
 # struct toast *toast_list;
 
@@ -363,19 +371,19 @@ start_loop:
 
     lh t1, 0(t0) # x
     bne t1, a0, continue_loop # if x != a0 then continue_loop
-    lh t1, 8(t0) # y
+    lh t1, 2(t0) # y
     bne t1, a1, continue_loop # if y != a1 then continue_loop
     
     j end_loop # break if found
 
 continue_loop:
-    addi t2, t0, 16
-    ld t0, 16(t0)
+    addi t2, t0, 8
+    ld t0, 8(t0)
     j start_loop
 end_loop:
 
     beq t0, zero, remove_toast_return # if not found then remove_toast_return
-    ld t3, 16(t0)
+    ld t3, 8(t0)
     sd t3, 0(t2)
     mv a0, t0
     call free

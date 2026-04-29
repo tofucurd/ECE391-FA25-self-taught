@@ -30,6 +30,7 @@ _trap_entry:
 	sd      x7, 7*8(sp)	# x7 is t2
 	sd      x8, 8*8(sp)	# x8 is s0/fp
 	sd      x9, 9*8(sp)	# x9 is s1
+	sd	x10, 10*8(sp)	# x10 is a0
 	sd	x11, 11*8(sp)	# x11 is a1
 	sd	x12, 12*8(sp)	# x12 is a2
 	sd	x13, 13*8(sp)	# x13 is a3
@@ -98,7 +99,7 @@ _trap_entry:
 	ld	x13, 13*8(sp)	# x13 is a3
 	ld	x12, 12*8(sp)	# x12 is a2
 	ld	x11, 11*8(sp)	# x11 is a1
-	ld	x10, 10*8(sp)	# x10 is sp
+	ld	x10, 10*8(sp)	# x10 is a0
 	ld	x9, 9*8(sp)	# x9 is s1
 	ld	x8, 8*8(sp)	# x8 is s0/fp
 	ld	x7, 7*8(sp)	# x7 is t2
