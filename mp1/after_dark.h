@@ -25,7 +25,7 @@ struct toaster {
 struct toast {
     int16_t x;
     int16_t y;
-    struct toast* next;
+    struct toast *next;
 };
 
 // Array of toasters
@@ -35,7 +35,7 @@ extern struct toaster toasters[TOASTERS_MAX];
 extern uint16_t toaster_cnt;
 
 // Linked list of toast
-extern struct toast* toast_list;
+extern struct toast *toast_list;
 
 // Starting address of toaster images
 // Each toaster image is a 64*64 pixel image stored in row-major order, with each pixel consisting of 3 bytes (red, green, blue)
@@ -46,16 +46,15 @@ extern char toaster_start[];
 // The toast image is a 64*64 pixel image stored in row-major order, with each pixel consiting of 3 bytes (red, green, blue)
 extern char toast_start[];
 
+extern void draw_sprite(const char *sprite_rgb24, uint32_t *fbuf_rgbx32, int16_t x, int16_t y);
 
-extern void draw_sprite(const char* sprite_rgb24, uint32_t* fbuf_rgbx32, int16_t x, int16_t y);
+extern void draw_toaster(struct toaster *t, uint32_t *fbuf_rgbx32);
 
-extern void draw_toaster(struct toaster* t, uint32_t* fbuf_rgbx32);
+extern void draw_toast(struct toast *t, uint32_t *fbuf_rgbx32);
 
-extern void draw_toast(struct toast* t, uint32_t* fbuf_rgbx32);
+extern void move_toaster(struct toaster *t);
 
-extern void move_toaster(struct toaster* t);
-
-extern void move_toast(struct toast* t);
+extern void move_toast(struct toast *t);
 
 extern void add_toaster(int16_t x, int16_t y, uint8_t phase);
 
