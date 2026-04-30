@@ -450,5 +450,3 @@ remove_toast_return:
     ld ra, 8(sp)
     addi sp, sp, 16
     ret
-
-    .end
